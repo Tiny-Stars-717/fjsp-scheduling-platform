@@ -1,0 +1,1022 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FJSP 柔性作业车间智能排产系统</title>
+    <!-- Apache ECharts (Local) -->
+    <script src="assets/echarts.min.js"></script>
+    <link rel="stylesheet" href="style.css?v=2.2">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Top Navbar -->
+        <header class="navbar">
+            <div class="nav-left">
+                <div class="brand-logo" aria-label="FJSP Logo" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:var(--brand-red);color:#fff;flex-shrink:0;">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+                </div>
+                <div class="brand-divider"></div>
+                <div class="brand-text">
+                    <span class="brand-title">柔性作业车间智能排产系统</span>
+                    <span class="brand-subtitle">FJSP Intelligent Scheduling Platform · Intelligent Manufacturing System</span>
+                </div>
+            </div>
+            
+            <div class="nav-center">
+                <!-- Navigation Tabs -->
+                <nav class="nav-tabs">
+                    <button class="tab-btn active" data-tab="instances-tab">
+                        <svg class="tab-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                        实例管理
+                    </button>
+                    <button class="tab-btn" data-tab="scheduler-tab" id="tab-btn-scheduler">
+                        <svg class="tab-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                        智能算法调度
+                    </button>
+                    <button class="tab-btn" data-tab="kanban-tab" id="tab-btn-kanban">
+                        <svg class="tab-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                        排产甘特图
+                    </button>
+                    <button class="tab-btn" data-tab="overload-tab" id="tab-btn-overload">
+                        <svg class="tab-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                        工位负荷分析
+                    </button>
+                    <button class="tab-btn" data-tab="multi-obj-tab" id="tab-btn-multiobj">
+                        <svg class="tab-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.53c-.26-.81-1-1.4-1.9-1.4h-1v-3c0-.55-.45-1-1-1h-6v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z"/></svg>
+                        多目标平衡
+                    </button>
+                    <button class="tab-btn" data-tab="dynamic-tab" id="tab-btn-dynamic">
+                        <svg class="tab-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+                        动态异常响应
+                    </button>
+                </nav>
+            </div>
+            
+            <div class="nav-right-sec">
+                <div id="user-profile-badge" class="user-profile-badge" style="display: none;">
+                    <div class="user-avatar" id="user-avatar">A</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-name">admin</span>
+                        <span class="user-role" id="user-role-label">系统管理员</span>
+                    </div>
+                    <button class="btn-logout" id="btn-logout" title="退出登录">
+                        <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor;"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Body Content -->
+        <main class="content-body">
+            <!-- Active Instance Sticky Summary Card -->
+            <div class="instance-bar animate-fade" id="current-instance-bar" style="display: none;">
+                <div class="inst-bar-left">
+                    <span class="inst-bar-label">当前装配线工况:</span>
+                    <span class="inst-bar-name" id="current-instance-name">MK01</span>
+                    <div class="inst-bar-tags">
+                        <span class="inst-bar-tag" id="inst-tag-jobs">10 工件 (混流)</span>
+                        <span class="inst-bar-tag" id="inst-tag-machines">6 智能工位</span>
+                        <span class="inst-bar-tag" id="inst-tag-ops">共 30 道工序</span>
+                        <span class="inst-bar-tag" id="inst-tag-flex">工序可选工位平均: 2.5</span>
+                    </div>
+                </div>
+                <div class="inst-bar-right">
+                    <span class="active-badge animate-pulse">
+                        <span class="badge-dot"></span>
+                        数据通道就绪
+                    </span>
+                </div>
+            </div>
+
+            <!-- Tab Pages Container -->
+            <div class="tab-pages">
+                
+                <!-- Page 1: Instance Management -->
+                <section class="tab-page active animate-slide-up" id="instances-tab">
+                    <div class="grid-2col">
+                        <!-- Left Panel: Benchmark Repository -->
+                        <div class="card card-premium">
+                            <div class="card-header">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>混流车间 标准基准算例库 (Benchmarks)</h3>
+                                </div>
+                                <span class="header-desc">从标准产品车间结构加载测试数据</span>
+                            </div>
+                            
+                            <div class="card-content">
+                                <div class="form-group">
+                                    <label for="benchmark-select">选择排产产品组合 (Benchmark)</label>
+                                    <select id="benchmark-select" class="form-control">
+                                        <option value="" disabled selected>正在拉取基准列表...</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="btn-group-row">
+                                    <button class="btn btn-primary" id="btn-load-benchmark">
+                                        <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                                        一键加载基准
+                                    </button>
+                                    <button class="btn btn-secondary" id="btn-create-sample">
+                                        <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                                        自动生成混流样本
+                                    </button>
+                                </div>
+                                
+                                <div class="divider"></div>
+                                
+                                <!-- File Upload Area -->
+                                <div class="upload-zone" id="upload-zone">
+                                    <svg class="upload-icon" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+                                    <span class="upload-title">上传自定义车间拓扑结构</span>
+                                    <span class="upload-subtitle">支持标准 FJSP 文本数据格式格式</span>
+                                    <input type="file" id="instance-file-input" style="display: none;" accept=".txt,.json">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Panel: Loaded Instances In DB -->
+                        <div class="card card-premium">
+                            <div class="card-header">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>数据库内已存储的排产对象</h3>
+                                </div>
+                                <span class="header-desc">选择或删除历史工况实例</span>
+                            </div>
+                            
+                            <div class="card-content">
+                                <div class="table-container scrollable" style="max-height: 220px;">
+                                    <table class="table-premium" id="instances-table">
+                                        <thead>
+                                            <tr>
+                                                <th>编号</th>
+                                                <th>实例名称</th>
+                                                <th>产品类型数(J)</th>
+                                                <th>工位数(M)</th>
+                                                <th>创建时间</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted">暂无已加载实例，请从左侧生成或加载</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <div class="divider"></div>
+                                
+                                <div class="btn-group-row justify-end">
+                                    <button class="btn btn-danger" id="btn-clear-all">
+                                        <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                                        清空所有数据
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Instance Detail Accordion -->
+                    <div class="card card-premium margin-top" id="instance-detail-card" style="display: none;">
+                        <div class="card-header flex-row justify-between">
+                            <div class="card-icon-title">
+                                <span class="card-accent-pill"></span>
+                                <h3>工艺路线技术卡片 (Process Routing Information)</h3>
+                            </div>
+                            <span class="badge" id="inst-detail-name">MK01</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="routing-grid" id="routing-details-container">
+                                <!-- Generated Dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Page 2: Algorithm Scheduling -->
+                <section class="tab-page animate-slide-up" id="scheduler-tab">
+                    <div class="grid-2col-30-70">
+                        <!-- Left Panel: Config & Solve Button -->
+                        <div class="card card-premium">
+                            <div class="card-header">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>智算调度策略配置</h3>
+                                </div>
+                                <span class="header-desc">选择不同的优化算法和自适应参数</span>
+                            </div>
+                            
+                            <div class="card-content">
+                                <div class="form-group">
+                                    <label for="algorithm-select">排产算法核心</label>
+                                    <select id="algorithm-select" class="form-control">
+                                        <option value="SPT">SPT - 最短加工时间优先 (启发式)</option>
+                                        <option value="MFT" selected>MFT - 最大柔性选择优先 (启发式)</option>
+                                        <option value="GA">GA - 柔性遗传算法 (启发式寻优)</option>
+                                        <option value="VNS">VNS - 变邻域搜索算法 (局部深度迭代)</option>
+                                        <option value="PPO">PPO - 深度强化学习在线推理 (智能体)</option>
+                                        <option value="PPO-Train">PPO-Train - 强化学习在线策略网络训练</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Dynamic Algorithm Params Panel -->
+                                <div class="algo-params-panel" id="algo-params-panel">
+                                    <!-- Dynamic content based on selection -->
+                                    <p class="text-muted text-sm">此启发式规则无需复杂迭代参数，自适应匹配生产工序时间。</p>
+                                </div>
+                                
+                                <button class="btn btn-primary btn-large margin-top" id="btn-start-solve">
+                                    <div class="btn-loader" id="btn-solve-loader" style="display: none;"></div>
+                                    <span id="btn-solve-text">启动生产线负载均衡排产</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Panel: Scheduling Results -->
+                        <div class="card card-premium">
+                            <div class="card-header flex-row justify-between align-center">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>当前已生成的调度方案比对</h3>
+                                </div>
+                                <button class="btn btn-danger btn-sm" id="btn-clear-schedules">
+                                    <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor;"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                                    清空排产方案
+                                </button>
+                            </div>
+                            
+                            <div class="card-content">
+                                <div class="table-container">
+                                    <table class="table-premium" id="schedules-table">
+                                        <thead>
+                                            <tr>
+                                                <th>方案号</th>
+                                                <th>优化核心</th>
+                                                <th class="text-center">最大完工时间(Makespan)</th>
+                                                <th>已排工序数</th>
+                                                <th>决策生成时间</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted">尚未生成任何方案。请从左侧选择算法并执行排产计算。</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <div class="divider"></div>
+                                
+                                <!-- Training/Iteration Progress (GA/VNS/PPO) -->
+                                <div class="progress-container" id="solving-progress-container" style="display: none;">
+                                    <div class="progress-header">
+                                        <span class="progress-title" id="solving-progress-title">寻优迭代进度...</span>
+                                        <span class="progress-percent" id="solving-progress-percent">0%</span>
+                                    </div>
+                                    <div class="progress-bar-bg">
+                                        <div class="progress-bar-fill" id="solving-progress-bar" style="width: 0%;"></div>
+                                    </div>
+                                    <p class="progress-sub" id="solving-progress-sub">正在通过进化算法求解帕累托最优配置...</p>
+                                </div>
+                                
+                                <div class="results-visual-summary" id="solve-success-animation" style="display: none;">
+                                    <div class="success-svg-wrapper">
+                                        <svg class="checkmark-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                                            <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                                            <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                                        </svg>
+                                    </div>
+                                    <div class="success-text">
+                                        <h4 id="success-makespan-title">求解成功！最大完工时间: 42 h</h4>
+                                        <p>已将该调度排产结果写入排产管理看板，您可以切换到「排产甘特图」页进行多维度追溯。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Page 3: Gantt Chart Visualization -->
+                <section class="tab-page animate-slide-up" id="kanban-tab">
+                    <div class="tab-gantt-selector-row">
+                        <div class="form-group flex-row align-center">
+                            <label for="gantt-schedule-select" class="no-margin-bottom margin-right-sm">已加载调度方案:</label>
+                            <select id="gantt-schedule-select" class="form-control" style="width: 250px;">
+                                <option value="" disabled selected>暂无方案可用</option>
+                            </select>
+                        </div>
+                        <div class="gantt-summary-indicators" id="gantt-summary-stats">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                    
+                    <div class="gantt-workspace margin-top">
+                        <!-- Top Gantt -->
+                        <div class="card card-premium">
+                            <div class="card-header">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>混流车间柔性装配线工位排程看板 (Interactive Gantt)</h3>
+                                </div>
+                                <span class="header-desc">横轴表示生产时间(h)，纵轴代表各工序工位。悬停可追溯工件前序后序。</span>
+                            </div>
+                            
+                            <div class="card-content relative-pos">
+                                <div class="gantt-scroll-container">
+                                    <div class="gantt-chart-wrapper" id="gantt-chart-wrapper">
+                                        <div class="text-center padding-lg text-muted">请在左上方加载并选择要渲染的调度方案</div>
+                                    </div>
+                                </div>
+                                <!-- Gantt Tooltip -->
+                                <div id="gantt-tooltip" class="gantt-custom-tooltip"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid-2col margin-top">
+                        <!-- Left: Machine Utilization EChart -->
+                        <div class="card card-premium">
+                            <div class="card-header">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>工位效率利用率 (Station Utilization Rate)</h3>
+                                </div>
+                                <span class="header-desc">展示此方案下各工位的饱和程度与忙闲状态</span>
+                            </div>
+                            <div class="card-content">
+                                <div id="machine-util-chart" style="width: 100%; height: 350px;"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right: Performance Convergence or Comparison Chart -->
+                        <div class="card card-premium">
+                            <div class="card-header">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>工位装配工时与空闲等待分布</h3>
+                                </div>
+                                <span class="header-desc">展示各工位的实际装配工时与空闲等待工时对比</span>
+                            </div>
+                            <div class="card-content">
+                                <div id="worktime-stack-chart" style="width: 100%; height: 350px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Page 4: Workstation Load Analysis -->
+                <section class="tab-page animate-slide-up" id="overload-tab">
+                    <div class="grid-4col" id="overload-metrics-grid">
+                        <!-- Loaded dynamically -->
+                        <div class="card card-premium text-center">
+                            <h4 class="text-muted text-sm">工位总数</h4>
+                            <h2 class="text-xxl margin-top-xs" id="overload-total-m">0</h2>
+                        </div>
+                        <div class="card-premium card-overload-red text-center">
+                            <h4 class="color-red text-sm">超负荷工位 (>48h连续)</h4>
+                            <h2 class="text-xxl margin-top-xs color-red" id="overload-critical-count">0</h2>
+                        </div>
+                        <div class="card-premium card-overload-orange text-center">
+                            <h4 class="color-orange text-sm">重负荷工位 (>24h连续)</h4>
+                            <h2 class="text-xxl margin-top-xs color-orange" id="overload-warning-count">0</h2>
+                        </div>
+                        <div class="card-premium card-overload-green text-center">
+                            <h4 class="color-green text-sm">✅ 负载均衡良性工位 (≤24h连续)</h4>
+                            <h2 class="text-xxl margin-top-xs color-green" id="overload-normal-count">0</h2>
+                        </div>
+                    </div>
+                    
+                    <div class="grid-2col margin-top">
+                        <!-- Left: Station Overload Radar / Distribution -->
+                        <div class="card card-premium">
+                            <div class="card-header">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>工位最大连续工作时间分布 (Max Continuous Work Time)</h3>
+                                </div>
+                                <span class="header-desc">直观体现每个装配工位的最大连续工作时长，超过24h为重负荷，超过48h为超负荷</span>
+                            </div>
+                            <div class="card-content">
+                                <div id="overload-bar-chart" style="width: 100%; height: 360px;"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right: Overload Mitigate Advisor -->
+                        <div class="card card-premium">
+                            <div class="card-header">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>多目标 柔性作业车间系统负载负载均衡决策专家</h3>
+                                </div>
+                                <span class="header-desc">基于混流车间精益负载均衡的自动化瓶颈诊断及资源调度建议</span>
+                            </div>
+                            <div class="card-content">
+                                <div class="expert-box animate-fade" id="expert-advisor-box">
+                                    <!-- Populated dynamically -->
+                                    <div class="advisor-item system-good">
+                                        <div class="advisor-icon"></div>
+                                        <div class="advisor-content">
+                                            <h5>装配线全局负荷评估良好</h5>
+                                            <p>当前装配线工位没有发生明显的过载挤压，负载标准差较低。无需执行临时负载均衡调整。可保持现有节拍正常生产。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Table: Workstation Load Details -->
+                    <div class="card card-premium margin-top">
+                        <div class="card-header">
+                            <div class="card-icon-title">
+                                <span class="card-accent-pill"></span>
+                                <h3>混流装配线工位负载负荷明细账表 (Workstation Load Ledger)</h3>
+                            </div>
+                            <span class="header-desc">展示当前排产方案下所有智能工位加工工时、空闲工时及超负荷状态</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="table-container">
+                                <table class="table-premium" id="overload-ledger-table">
+                                    <thead>
+                                        <tr>
+                                            <th>工位代号</th>
+                                            <th>负荷评级</th>
+                                            <th>加工工时之和</th>
+                                            <th>最大连续工时</th>
+                                            <th>总空闲工时</th>
+                                            <th>分派工序数</th>
+                                            <th>工位饱和利用率</th>
+                                            <th>负载对比条</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamically generated rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Page 5: Multi-Objective Optimization -->
+                <section class="tab-page animate-slide-up" id="multi-obj-tab">
+                    <div class="grid-2col-70-30">
+                        <!-- Left Panel: Pareto Front Map -->
+                        <div class="card card-premium">
+                            <div class="card-header">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>帕累托前沿映射图表 (Pareto Optimality: Makespan vs Load Balance)</h3>
+                                </div>
+                                <span class="header-desc">越偏向左下方表示该决策方案越优秀。点击散点可直接在甘特图及全站激活该方案。</span>
+                            </div>
+                            <div class="card-content">
+                                <div id="pareto-scatter-chart" style="width: 100%; height: 420px;"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Panel: Trade-off Analyzer -->
+                        <div class="card card-premium">
+                            <div class="card-header">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>精益目标平衡度计算器</h3>
+                                </div>
+                                <span class="header-desc">调节三目标的精益倾向，系统自动通过多目标评价准则计算最优排产</span>
+                            </div>
+                            
+                            <div class="card-content">
+                                <div class="tradeoff-slider-container">
+                                    <div class="slider-labels">
+                                        <span class="slider-label-left">极致效率 (Makespan)</span>
+                                        <span class="slider-label-center">极致均衡 </span>
+                                        <span class="slider-label-right">低负荷优先 (Load)</span>
+                                    </div>
+                                    <input type="range" min="0" max="100" value="34" class="weight-slider" id="weight-makespan">
+                                    <div class="slider-val-row">
+                                        <span>效率权重: <strong id="weight-makespan-val">34%</strong></span>
+                                    </div>
+                                    <input type="range" min="0" max="100" value="33" class="weight-slider" id="weight-balance">
+                                    <div class="slider-val-row">
+                                        <span>均衡权重: <strong id="weight-balance-val">33%</strong></span>
+                                    </div>
+                                    <input type="range" min="0" max="100" value="33" class="weight-slider" id="weight-load">
+                                    <div class="slider-val-row">
+                                        <span>负荷权重: <strong id="weight-load-val">33%</strong></span>
+                                    </div>
+                                </div>
+                                
+                                <div class="divider"></div>
+                                
+                                <div class="recommended-card animate-pulse-border" id="optimal-recommendation-card">
+                                    <div class="recom-header">
+                                        <span class="recom-badge">👑 综合平准推荐方案</span>
+                                        <h4 id="recom-algo-name">MFT 算法</h4>
+                                    </div>
+                                    <div class="recom-metrics">
+                                        <div class="recom-metric-item">
+                                            <span>完工时间</span>
+                                            <strong id="recom-makespan">--</strong>
+                                        </div>
+                                        <div class="recom-metric-item">
+                                            <span>负载均衡度</span>
+                                            <strong id="recom-balance">--%</strong>
+                                        </div>
+                                        <div class="recom-metric-item">
+                                            <span>负荷安全度</span>
+                                            <strong id="recom-load">--%</strong>
+                                        </div>
+                                        <div class="recom-metric-item">
+                                            <span>多目标综合得分</span>
+                                            <strong id="recom-total-score">--</strong>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary btn-sm margin-top-sm" style="width:100%;" id="btn-activate-recom">
+                                        一键应用此推荐方案
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Table: Multi-Objective Comparative Grid -->
+                    <div class="card card-premium margin-top">
+                        <div class="card-header">
+                            <div class="card-icon-title">
+                                <span class="card-accent-pill"></span>
+                                <h3>混流装配排产多目标优化矩阵表 (Multi-Objective Comparison Matrix)</h3>
+                            </div>
+                            <span class="header-desc">展示所有已求解排产决策的目标度量细节</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="table-container">
+                                <table class="table-premium" id="multi-obj-matrix-table">
+                                    <thead>
+                                        <tr>
+                                            <th>决策算法</th>
+                                            <th>完工时间 (h) [效率指标]</th>
+                                            <th>负载均衡度 (%) [负载均衡 指标]</th>
+                                            <th>负荷安全度 (%) [Load 指标]</th>
+                                            <th>平均利用率</th>
+                                            <th>工位最大负载差值</th>
+                                            <th>多目标综合评估评分</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamically generated rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Page 6: Dynamic Event Response -->
+                <section class="tab-page animate-slide-up" id="dynamic-tab">
+                    <div class="grid-2col">
+                        <!-- Left: Urgent Order Insertion -->
+                        <div class="card card-premium">
+                            <div class="card-header">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>急单插入响应 (Urgent Order Rescheduling)</h3>
+                                </div>
+                                <span class="header-desc">在当前正在执行的流程中中插紧急加工订单</span>
+                            </div>
+                            
+                            <div class="card-content">
+                                <div class="form-group">
+                                    <label for="urgent-base-schedule">基准参考排产方案</label>
+                                    <select id="urgent-base-schedule" class="form-control">
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>急单列表 <button class="btn btn-sm btn-primary" id="btn-add-urgent" type="button" style="margin-left:8px;padding:2px 10px;font-size:12px;">+ 添加急单</button></label>
+                                    <div id="urgent-orders-list">
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn-primary margin-top-sm" style="width: 100%;" id="btn-submit-urgent">
+                                    智能重排产急单 (Dynamic Insertion)
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Right: Machine Failure Response -->
+                        <div class="card card-premium">
+                            <div class="card-header">
+                                <div class="card-icon-title">
+                                    <span class="card-accent-pill"></span>
+                                    <h3>突发工位设备故障异常响应 (Machine Failure Rescheduling)</h3>
+                                </div>
+                                <span class="header-desc">仿真车间某工位突然停机，启动动态重优化重排产</span>
+                            </div>
+                            
+                            <div class="card-content">
+                                <div class="form-group">
+                                    <label for="failure-base-schedule">基准参考排产方案</label>
+                                    <select id="failure-base-schedule" class="form-control">
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>故障列表 <button class="btn btn-sm btn-danger" id="btn-add-failure" type="button" style="margin-left:8px;padding:2px 10px;font-size:12px;">+ 添加故障</button></label>
+                                    <div id="failure-entries-list">
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn-danger margin-top-sm" style="width: 100%;" id="btn-submit-failure">
+                                    设备停机动态应急重调度
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Combined: Urgent + Failure -->
+                    <div class="card card-premium margin-top">
+                        <div class="card-header">
+                            <div class="card-icon-title">
+                                <span class="card-accent-pill"></span>
+                                <h3>急单插入 + 设备故障 组合响应 (Combined Dynamic Rescheduling)</h3>
+                            </div>
+                            <span class="header-desc">同时发生急单中插与工位停机，双重扰动下的动态应急重排产</span>
+                        </div>
+                        
+                        <div class="card-content">
+                            <div class="form-group">
+                                <label for="combined-base-schedule">基准参考排产方案</label>
+                                <select id="combined-base-schedule" class="form-control">
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>急单列表 <button class="btn btn-sm btn-primary" id="btn-add-combined-urgent" type="button" style="margin-left:8px;padding:2px 10px;font-size:12px;">+ 添加急单</button></label>
+                                <div id="combined-urgent-orders-list">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>故障列表 <button class="btn btn-sm btn-danger" id="btn-add-combined-failure" type="button" style="margin-left:8px;padding:2px 10px;font-size:12px;">+ 添加故障</button></label>
+                                <div id="combined-failure-entries-list">
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-warning margin-top-sm" style="width: 100%;" id="btn-submit-combined">
+                                双重扰动组合动态应急重调度
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Urgent Order Rescheduling Result Box -->
+                    <div class="card card-premium margin-top" id="urgent-comparison-card" style="display: none;">
+                        <div class="card-header">
+                            <div class="card-icon-title">
+                                <span class="card-accent-pill"></span>
+                                <h3 id="urgent-compare-title">急单插入 Andon 平准重优化评估 (Urgent Rescheduling)</h3>
+                            </div>
+                            <span class="badge badge-danger" id="urgent-compare-badge">重排产成功</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="comparison-vis-container">
+                                <div class="makespan-compare-row">
+                                    <div class="compare-makespan-block original">
+                                        <span class="comp-label">原始最大完工时间</span>
+                                        <span class="comp-value" id="urgent-comp-original-makespan">40 h</span>
+                                    </div>
+                                    <div class="compare-transfer-arrow">
+                                        <svg viewBox="0 0 24 24"><path d="M16.01 11H4v2h12.01v3L20 12l-3.99-4v3z"/></svg>
+                                        <span class="comp-diff-badge" id="urgent-comp-diff-makespan">+3 h</span>
+                                    </div>
+                                    <div class="compare-makespan-block relocated">
+                                        <span class="comp-label">重优化后完工时间</span>
+                                        <span class="comp-value" id="urgent-comp-new-makespan">43 h</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="divider"></div>
+                                
+                                <h4>急单插入响应流程线 (Urgent Insertion Timeline)</h4>
+                                <div class="reschedule-timeline">
+                                    <div class="timeline-step active">
+                                        <div class="timeline-dot">1</div>
+                                        <span class="step-title">急单侦测 (Andon)</span>
+                                        <p class="step-desc" id="urgent-timeline-step1-desc">检测到紧急插单事件</p>
+                                    </div>
+                                    <div class="timeline-step active">
+                                        <div class="timeline-dot">2</div>
+                                        <span class="step-title">锁定流水线</span>
+                                        <p class="step-desc" id="urgent-timeline-step2-desc">隔离已执行工序，对加急工艺并线</p>
+                                    </div>
+                                    <div class="timeline-step active">
+                                        <div class="timeline-dot">3</div>
+                                        <span class="step-title">实时滚动重规划</span>
+                                        <p class="step-desc" id="urgent-timeline-step3-desc">利用快速局部寻优重分配后续工序</p>
+                                    </div>
+                                    <div class="timeline-step active">
+                                        <div class="timeline-dot">4</div>
+                                        <span class="step-title">指令下发复产</span>
+                                        <p class="step-desc">重新装载指令，生产线恢复平准运行</p>
+                                    </div>
+                                </div>
+                                <div class="divider"></div>
+                                <h4>急单重排产装配甘特看板 (Urgent Rescheduled Gantt)</h4>
+                                <div class="gantt-scroll-container margin-top-sm">
+                                    <div class="gantt-chart-wrapper" id="urgent-gantt-chart-wrapper">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Machine Failure Rescheduling Result Box -->
+                    <div class="card card-premium margin-top" id="failure-comparison-card" style="display: none;">
+                        <div class="card-header">
+                            <div class="card-icon-title">
+                                <span class="card-accent-pill"></span>
+                                <h3 id="failure-compare-title">突发工位设备故障 动态响应 响应评估 (Machine Failure Rescheduling)</h3>
+                            </div>
+                            <span class="badge badge-danger" id="failure-compare-badge">重排产成功</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="comparison-vis-container">
+                                <div class="makespan-compare-row">
+                                    <div class="compare-makespan-block original">
+                                        <span class="comp-label">原始最大完工时间</span>
+                                        <span class="comp-value" id="failure-comp-original-makespan">40 h</span>
+                                    </div>
+                                    <div class="compare-transfer-arrow">
+                                        <svg viewBox="0 0 24 24"><path d="M16.01 11H4v2h12.01v3L20 12l-3.99-4v3z"/></svg>
+                                        <span class="comp-diff-badge" id="failure-comp-diff-makespan">+3 h</span>
+                                    </div>
+                                    <div class="compare-makespan-block relocated">
+                                        <span class="comp-label">重优化后完工时间</span>
+                                        <span class="comp-value" id="failure-comp-new-makespan">43 h</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="divider"></div>
+                                
+                                <h4>设备停机动态响应流程线 (Rescheduling Timeline)</h4>
+                                <div class="reschedule-timeline">
+                                    <div class="timeline-step active">
+                                        <div class="timeline-dot">1</div>
+                                        <span class="step-title">停机侦测 (Andon)</span>
+                                        <p class="step-desc" id="failure-timeline-step1-desc">检测到工位突发停机事件</p>
+                                    </div>
+                                    <div class="timeline-step active">
+                                        <div class="timeline-dot">2</div>
+                                        <span class="step-title">异常隔离 </span>
+                                        <p class="step-desc" id="failure-timeline-step2-desc">隔离故障工位，锁定完工缓存工件</p>
+                                    </div>
+                                    <div class="timeline-step active">
+                                        <div class="timeline-dot">3</div>
+                                        <span class="step-title">实时滚动重规划</span>
+                                        <p class="step-desc" id="failure-timeline-step3-desc">将受影响工序重分配至其余候选工位</p>
+                                    </div>
+                                    <div class="timeline-step active">
+                                        <div class="timeline-dot">4</div>
+                                        <span class="step-title">指令下发复产</span>
+                                        <p class="step-desc">重新装载指令，生产线恢复平准运行</p>
+                                    </div>
+                                </div>
+                                <div class="divider"></div>
+                                <h4>故障重排产装配甘特看板 (Failure Rescheduled Gantt)</h4>
+                                <div class="gantt-scroll-container margin-top-sm">
+                                    <div class="gantt-chart-wrapper" id="failure-gantt-chart-wrapper">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Combined Event Rescheduling Result Box -->
+                    <div class="card card-premium margin-top" id="combined-comparison-card" style="display: none;">
+                        <div class="card-header">
+                            <div class="card-icon-title">
+                                <span class="card-accent-pill"></span>
+                                <h3 id="combined-compare-title">急单+故障 双重扰动组合响应评估 (Combined Rescheduling)</h3>
+                            </div>
+                            <span class="badge badge-danger" id="combined-compare-badge">重排产成功</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="comparison-vis-container">
+                                <div class="makespan-compare-row">
+                                    <div class="compare-makespan-block original">
+                                        <span class="comp-label">原始最大完工时间</span>
+                                        <span class="comp-value" id="combined-comp-original-makespan">40 h</span>
+                                    </div>
+                                    <div class="compare-transfer-arrow">
+                                        <svg viewBox="0 0 24 24"><path d="M16.01 11H4v2h12.01v3L20 12l-3.99-4v3z"/></svg>
+                                        <span class="comp-diff-badge" id="combined-comp-diff-makespan">+3 h</span>
+                                    </div>
+                                    <div class="compare-makespan-block relocated">
+                                        <span class="comp-label">重优化后完工时间</span>
+                                        <span class="comp-value" id="combined-comp-new-makespan">43 h</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="divider"></div>
+                                
+                                <h4>双重扰动组合响应流程线 (Combined Timeline)</h4>
+                                <div class="reschedule-timeline">
+                                    <div class="timeline-step active">
+                                        <div class="timeline-dot">1</div>
+                                        <span class="step-title">双重异常侦测 (Andon)</span>
+                                        <p class="step-desc" id="combined-timeline-step1-desc">同时检测到急单插单与工位停机事件</p>
+                                    </div>
+                                    <div class="timeline-step active">
+                                        <div class="timeline-dot">2</div>
+                                        <span class="step-title">急单并线 + 故障隔离</span>
+                                        <p class="step-desc" id="combined-timeline-step2-desc">加急工艺并线，同时隔离故障工位</p>
+                                    </div>
+                                    <div class="timeline-step active">
+                                        <div class="timeline-dot">3</div>
+                                        <span class="step-title">双重扰动滚动重规划</span>
+                                        <p class="step-desc" id="combined-timeline-step3-desc">综合急单与故障约束进行全局重排产</p>
+                                    </div>
+                                    <div class="timeline-step active">
+                                        <div class="timeline-dot">4</div>
+                                        <span class="step-title">指令下发复产</span>
+                                        <p class="step-desc">重新装载指令，生产线恢复平准运行</p>
+                                    </div>
+                                </div>
+                                <div class="divider"></div>
+                                <h4>组合响应重排产装配甘特看板 (Combined Rescheduled Gantt)</h4>
+                                <div class="gantt-scroll-container margin-top-sm">
+                                    <div class="gantt-chart-wrapper" id="combined-gantt-chart-wrapper">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+        
+        <!-- Bottom Footer -->
+        <footer class="footer">
+            <span class="footer-left">© 2026 Production System · 混流装配柔性作业车间精益排产看板</span>
+            <span class="footer-center">Intelligent Scheduling & Dynamic Rescheduling System v2.0</span>
+            <span class="footer-right">基于强化学习与变邻域搜索(PPO-VNS)的多目标融合驱动</span>
+        </footer>
+    </div>
+
+    <!-- Custom Export Modal -->
+    <div id="export-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content card card-premium animate-slide-up" style="max-width: 480px; width: 100%; border-radius: var(--radius-lg); overflow: hidden;">
+            <div class="card-header flex-row justify-between align-center" style="padding: 18px 24px; border-bottom: 1.5px solid var(--border-color);">
+                <div class="card-icon-title">
+                    <span class="card-accent-pill"></span>
+                    <h3 style="font-size: 15px; font-weight: 700; color: var(--text-main);">导出排产方案</h3>
+                </div>
+                <button class="btn-close" onclick="closeExportModal()" style="font-size: 20px; font-weight: 300;">&times;</button>
+            </div>
+            <div class="card-content" style="padding: 24px;">
+                <p class="margin-bottom-md text-secondary" style="font-size: 13px; line-height: 1.5; margin-bottom: 18px;">
+                    请选择您需要的工业级导出文件格式。系统将自动生成高度美观的定制模板，并保存至车间系统文件夹中，同时提供本地浏览器下载以供保存至自选文件夹。
+                </p>
+                
+                <input type="hidden" id="export-schedule-id">
+                <input type="hidden" id="export-selected-format" value="xlsx">
+                
+                <div class="form-group margin-bottom-md" style="margin-bottom: 18px;">
+                    <label class="form-label font-weight-bold" style="font-size: 12px; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 8px;">导出文件格式</label>
+                    <div class="export-format-options" style="display: flex; flex-direction: column; gap: 10px;">
+                        <div id="format-card-xlsx" class="format-option-card active" onclick="selectExportFormat('xlsx')">
+                            <span class="format-icon" style="font-size: 20px;">📊</span>
+                            <div class="format-details">
+                                <span class="format-title font-weight-bold" style="font-size: 13px; color: var(--text-main); font-weight: 700; display: block; margin-bottom: 2px;">Excel 生产调度计划表 (.xlsx)</span>
+                                <span class="format-desc text-muted" style="font-size: 11px; color: var(--text-muted); line-height: 1.3;">适用于精益生产看板、工位负载平衡分析与工序流转 Raw 数据</span>
+                            </div>
+                        </div>
+                        <div id="format-card-docx" class="format-option-card" onclick="selectExportFormat('docx')">
+                            <span class="format-icon" style="font-size: 20px;">📄</span>
+                            <div class="format-details">
+                                <span class="format-title font-weight-bold" style="font-size: 13px; color: var(--text-main); font-weight: 700; display: block; margin-bottom: 2px;">Word 决策分析报告 (.docx)</span>
+                                <span class="format-desc text-muted" style="font-size: 11px; color: var(--text-muted); line-height: 1.3;">适用于班组晨会报告、精益改善改善提案与生产决策审批</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group margin-bottom-lg" style="margin-bottom: 22px;">
+                    <label class="form-label font-weight-bold" style="font-size: 12px; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 8px;">自选保存路径 (可选)</label>
+                    <div class="input-group">
+                        <input type="text" id="export-custom-path" class="form-input" placeholder="默认保存至 fjsp_system/exports 文件夹" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); font-size: 12px; outline: none; transition: var(--transition-fast);">
+                    </div>
+                    <span class="text-muted" style="font-size: 10.5px; color: var(--text-muted); margin-top: 6px; display: block; line-height: 1.4;">
+                        注：若留空，系统将自动在当前文件夹的 `exports` 目录下生成文件，同时提供浏览器弹出下载以供自选目录保存。
+                    </span>
+                </div>
+                
+                <div class="flex-row justify-between align-center" style="display: flex; gap: 12px; align-items: center;">
+                    <button class="btn btn-secondary" onclick="closeExportModal()" style="flex: 1; padding: 10px 0; border-radius: 8px; border: 1.5px solid var(--border-color); background: var(--bg-surface); font-weight: 700; font-size: 12.5px; cursor: pointer; transition: var(--transition-smooth);">取消</button>
+                    <button class="btn btn-activate" onclick="submitExportSchedule()" style="flex: 1.8; padding: 10px 0; border-radius: 8px; border: none; background: linear-gradient(135deg, var(--accent-blue), #1c4ea8); color: #fff; font-weight: 700; font-size: 12.5px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 6px rgba(42, 98, 198, 0.16); transition: var(--transition-smooth);">
+                        <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor;"><path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2v9.67z"/></svg>
+                        生成并保存
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=2.0"></script>
+
+    <div id="auth-alert-container" class="auth-alert-container"></div>
+
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-backdrop"></div>
+        <div class="login-card animate-slide-up">
+            <div class="login-header">
+                <div class="login-logo-area">
+                    <div class="login-logo-icon" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--brand-red);color:#fff;flex-shrink:0;">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+                    </div>
+                    <div>
+                        <div class="login-title">FJSP 智能排产系统</div>
+                        <div class="login-subtitle">FJSP Scheduling · Access Control</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="login-body">
+                <div class="login-tabs">
+                    <button class="login-tab active" id="login-tab-login" onclick="switchAuthTab('login')">登录</button>
+                    <button class="login-tab" id="login-tab-register" onclick="switchAuthTab('register')">注册</button>
+                </div>
+
+                <div id="auth-login-form">
+                    <div class="auth-field">
+                        <label class="auth-label">用户名</label>
+                        <div class="auth-input-wrap">
+                            <svg viewBox="0 0 24 24" class="auth-input-icon"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            <input type="text" id="login-username" class="auth-input" placeholder="请输入用户名" autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="auth-field">
+                        <label class="auth-label">密码</label>
+                        <div class="auth-input-wrap">
+                            <svg viewBox="0 0 24 24" class="auth-input-icon"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                            <input type="password" id="login-password" class="auth-input" placeholder="请输入密码" autocomplete="current-password">
+                            <button class="auth-toggle-pw" onclick="togglePassword('login-password', this)">
+                                <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="auth-submit-btn" id="btn-login" onclick="handleLogin()">
+                        <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/></svg>
+                        登录系统
+                    </button>
+                </div>
+
+                <div id="auth-register-form" style="display:none;">
+                    <div class="auth-field">
+                        <label class="auth-label">用户名</label>
+                        <div class="auth-input-wrap">
+                            <svg viewBox="0 0 24 24" class="auth-input-icon"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            <input type="text" id="reg-username" class="auth-input" placeholder="请输入用户名" autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="auth-field">
+                        <label class="auth-label">密码</label>
+                        <div class="auth-input-wrap">
+                            <svg viewBox="0 0 24 24" class="auth-input-icon"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                            <input type="password" id="reg-password" class="auth-input" placeholder="请输入密码" autocomplete="new-password">
+                            <button class="auth-toggle-pw" onclick="togglePassword('reg-password', this)">
+                                <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="auth-field">
+                        <label class="auth-label">角色</label>
+                        <select id="reg-role" class="auth-select">
+                            <option value="operator">操作工 (Operator) - 只读预览</option>
+                            <option value="planner">调度计划员 (Planner) - 排产与导出</option>
+                            <option value="admin">系统管理员 (Admin) - 全部权限</option>
+                        </select>
+                    </div>
+                    <button class="auth-submit-btn" id="btn-register" onclick="handleRegister()">
+                        <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        注册账号
+                    </button>
+                </div>
+
+                <div class="login-divider"><span>或</span></div>
+
+                <button class="guest-btn" onclick="enterGuestMode()">
+                    <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+                    游客体验模式
+                </button>
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>
