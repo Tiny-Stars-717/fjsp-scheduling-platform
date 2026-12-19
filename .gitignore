@@ -24,3 +24,17 @@ models_cache/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local-only files. Tracked public fixtures remain versioned.
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+Neo4j-*.txt
+/data/
+*.db
+*.sqlite*
+*.patch
+*.bundle
+*.jsonl
